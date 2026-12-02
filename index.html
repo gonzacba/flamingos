@@ -62,6 +62,10 @@ a{color:var(--pink-ink)}
 .note{font-size:13px;color:var(--muted);padding:0 18px 16px;margin:0}
 .mast .coaches{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:6px;color:var(--ink);font-size:13.5px}
 .mast .coaches b{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:5px}
+.st-down{flex-basis:100%;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:10px;background:var(--bg);border:1px dashed var(--line)}
+.st-down-tag{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;background:#fdecc8;color:#8a5300}
+.st-down p{margin:0;font-size:13.5px;color:var(--ink)}
+.status.line-down .st-num{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
 /* reminders */
 .reminders{display:flex;flex-direction:column;gap:8px;margin-top:-10px}
 .rem{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
@@ -176,9 +180,13 @@ summary{cursor:pointer;font-weight:700}
     </div>
     <div class="st-phone">
       <div><span class="st-ph-lbl">Rain &amp; lightning field line</span><span class="st-num" id="st-num">(561) 367-7068</span></div>
-      <div class="st-btns">
+      <div class="st-btns" id="st-btns">
         <a class="btn primary" href="tel:+15613677068">Call</a>
         <button class="btn" id="st-copy" type="button">Copy number</button>
+      </div>
+      <div class="st-down" id="st-down" hidden>
+        <span class="st-down-tag">Temporarily out of service</span>
+        <p>This line is moving to a new carrier and nobody answers right now. Please don't call it. The coach coordinator posts field updates here instead, so check the light above before you leave. The number stays the same once it's working again.</p>
       </div>
     </div>
   </section>
@@ -342,6 +350,8 @@ function bagEvent(){return [nextG,nextP].filter(Boolean).sort((a,b)=>a.start-b.s
 
 // ---- Field status light: read from status.json (edited by the team manager on GitHub)
 let statusData=null,statusStale=false,statusTime=null;
+// Field line out of service (carrier change, Dec 2026). Switch back by adding "phone_line": "working" to status.json.
+const PHONE_LINE_DEFAULT="down";
 async function loadStatus(){
   try{const r=await fetch("status.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;
     statusData=await r.json();statusStale=r.headers.get("x-flamingos-cached")==="1"||!navigator.onLine;
@@ -371,14 +381,20 @@ function renderStatus(){
   const kind=e?(e===nextP?"practice":"game"):null;
   document.getElementById("st-event").textContent=e?`${DOW[e.dow]} ${MON[e.m-1]} ${e.dd} ${kind}`:"no upcoming events";
   const key=e?`${e.y}-${p2(e.m)}-${p2(e.dd)}`:"";
-  let st="unknown",label="No update yet",note="Call the field line to confirm before you leave.",msg="";
+  // The field line is out of service until status.json says "phone_line": "working"
+  const lineDown=String((statusData&&statusData.phone_line)||PHONE_LINE_DEFAULT).trim().toLowerCase()!=="working";
+  box.classList.toggle("line-down",lineDown);
+  document.getElementById("st-down").hidden=!lineDown;
+  document.getElementById("st-btns").hidden=lineDown;
+  const confirmTip=lineDown?"Check back here for the coach coordinator's update":"Call the field line to confirm";
+  let st="unknown",label="No update yet",note=confirmTip+" before you leave.",msg="";
   if(statusData&&e&&statusData.date===key){
     const s=String(statusData.status||"").trim().toLowerCase();
     if(s==="on"||s==="open"){st="on";label=kind==="game"?"Game is on":"Practice is on"}
     else if(s==="cancelled"||s==="canceled"||s==="closed"){st="cancelled";label=kind==="game"?"Game cancelled":"Practice cancelled"}
     else if(s==="delayed"){st="delayed";label="Delayed"}
     msg=String(statusData.message||statusData.note||"").trim();
-    if(st!=="unknown"||msg){note=statusTime?"Updated "+fmtTime(statusTime):"Set by the team manager";if(st==="unknown")note+=" · Call the field line to confirm"}
+    if(st!=="unknown"||msg){note=statusTime?"Updated "+fmtTime(statusTime):"Set by the team manager";if(st==="unknown")note+=" · "+confirmTip}
   }
   const m=document.getElementById("st-msg");m.textContent=msg;m.hidden=!msg;
   if(statusStale&&st!=="unknown")note+=" · You're offline, so this may be out of date";
@@ -402,7 +418,6 @@ function net(){const el=document.getElementById("netline");
   if(!navigator.onLine){el.hidden=false;el.textContent="You're offline. Showing the saved schedule. The field status light, directions, calendar and Snacks & RSVP links need a connection."}
   else{el.hidden=true}}
 addEventListener("online",net);addEventListener("offline",net);net();
-if("serviceWorker" in navigator&&location.protocol!=="file:"){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
 </script>
 
 </body></html>
