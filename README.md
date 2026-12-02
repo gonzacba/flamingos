@@ -57,4 +57,3 @@ The Call button comes back and the out-of-service note disappears. To mark it br
 change it to `"phone_line": "down"` (or delete the line).
 
 Field line (rain & lightning): (561) 367-7068
-
