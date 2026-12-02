@@ -42,4 +42,19 @@ Keep the quotes and commas exactly as they are. Example:
 SignUpGenius stays the real sign-up list; this file is just what the app shows.
 Use family last names only (no first names or kids' names) since this page is public.
 
+## Field line on / off
+
+The field line (561) 367-7068 is out of service right now (carrier change). The app tells parents
+not to call it and to check the status light instead, and it hides the Call button.
+
+When the line works again, open **status.json** and add this line (keep the comma on the line before it):
+
+```json
+  "phone_line": "working"
+```
+
+The Call button comes back and the out-of-service note disappears. To mark it broken again,
+change it to `"phone_line": "down"` (or delete the line).
+
 Field line (rain & lightning): (561) 367-7068
+
