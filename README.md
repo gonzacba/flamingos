@@ -44,16 +44,14 @@ Use family last names only (no first names or kids' names) since this page is pu
 
 ## Field line on / off
 
-The field line (561) 367-7068 is out of service right now (carrier change). The app tells parents
-not to call it and to check the status light instead, and it hides the Call button.
-
-When the line works again, open **status.json** and add this line (keep the comma on the line before it):
+The field line (561) 367-7068 is shown with Call and Copy buttons.
+If it ever stops working, open **status.json** and add this line (keep the comma on the line before it):
 
 ```json
-  "phone_line": "working"
+  "phone_line": "down"
 ```
 
-The Call button comes back and the out-of-service note disappears. To mark it broken again,
-change it to `"phone_line": "down"` (or delete the line).
+The app then crosses out the number, hides the Call button and tells parents to check the status light instead.
+Change it to `"phone_line": "working"` (or delete the line) when the number works again.
 
 Field line (rain & lightning): (561) 367-7068
